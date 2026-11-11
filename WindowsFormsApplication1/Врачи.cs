@@ -14,7 +14,7 @@ namespace WindowsFormsApplication1
         public Врачи()
         {
             InitializeComponent();
-            LoadData(); // Загружаем данные при открытии формы
+            LoadData();
         }
 
         private void LoadData()
@@ -27,13 +27,12 @@ namespace WindowsFormsApplication1
             {
                 MySqlConnection connection = new MySqlConnection(connString);
                 adapter = new MySqlDataAdapter(query, connection);
-                MySqlCommandBuilder builder = new MySqlCommandBuilder(adapter); // Для сохранения прямо из таблицы
+                MySqlCommandBuilder builder = new MySqlCommandBuilder(adapter);
 
                 dt = new DataTable();
                 adapter.Fill(dt);
                 dataGridView1.DataSource = dt;
 
-                // Скрываем колонку ID
                 if (dataGridView1.Columns["id"] != null)
                     dataGridView1.Columns["id"].Visible = false;
             }
@@ -43,7 +42,6 @@ namespace WindowsFormsApplication1
             }
         }
 
-        
         private void button1_Click(object sender, EventArgs e)
         {
             string connString = "Server=localhost;Database=modelirofanieproject;Uid=root;Pwd=;";
@@ -54,7 +52,6 @@ namespace WindowsFormsApplication1
             {
                 using (MySqlCommand cmd = new MySqlCommand(query, connection))
                 {
-                    
                     cmd.Parameters.AddWithValue("@last_name", txtLastName.Text);
                     cmd.Parameters.AddWithValue("@first_name", txtFirstName.Text);
                     cmd.Parameters.AddWithValue("@middle_name", txtMiddleName.Text);
@@ -66,9 +63,8 @@ namespace WindowsFormsApplication1
                         connection.Open();
                         cmd.ExecuteNonQuery();
                         MessageBox.Show("Врач успешно добавлен!");
-                        LoadData(); // Обновляем таблицу
+                        LoadData();
 
-                        // Очищаем поля
                         txtLastName.Clear(); txtFirstName.Clear(); txtMiddleName.Clear();
                         txtPhone.Clear(); txtPosition.Clear();
                     }
@@ -84,11 +80,27 @@ namespace WindowsFormsApplication1
         {
             if (dataGridView1.CurrentRow == null)
             {
-                MessageBox.Show("Выберите врача в таблице для изменения.");
+                MessageBox.Show("Выберите врача в таблице для изменения.", "Внимание",
+                                MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            int id = Convert.ToInt32(dataGridView1.CurrentRow.Cells["id"].Value);
+            var idCell = dataGridView1.CurrentRow.Cells["id"].Value;
+            if (idCell == null || idCell == DBNull.Value)
+            {
+                MessageBox.Show("Не удалось определить ID врача.", "Ошибка",
+                                MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            int id = Convert.ToInt32(idCell);
+
+            if (string.IsNullOrWhiteSpace(txtLastName.Text) && string.IsNullOrWhiteSpace(txtFirstName.Text))
+            {
+                MessageBox.Show("Фамилия и Имя не могут быть пустыми одновременно.", "Внимание",
+                                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             string connString = "Server=localhost;Database=modelirofanieproject;Uid=root;Pwd=;";
             string query = "UPDATE doctors SET last_name=@last_name, first_name=@first_name, " +
                            "middle_name=@middle_name, phone=@phone, position=@position WHERE id=@id";
@@ -97,28 +109,38 @@ namespace WindowsFormsApplication1
             {
                 using (MySqlCommand cmd = new MySqlCommand(query, connection))
                 {
-                    cmd.Parameters.AddWithValue("@last_name", txtLastName.Text);
-                    cmd.Parameters.AddWithValue("@first_name", txtFirstName.Text);
-                    cmd.Parameters.AddWithValue("@middle_name", txtMiddleName.Text);
-                    cmd.Parameters.AddWithValue("@phone", txtPhone.Text);
-                    cmd.Parameters.AddWithValue("@position", txtPosition.Text);
+                    cmd.Parameters.AddWithValue("@last_name", (object)txtLastName.Text ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@first_name", (object)txtFirstName.Text ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@middle_name", (object)txtMiddleName.Text ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@phone", (object)txtPhone.Text ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@position", (object)txtPosition.Text ?? DBNull.Value);
                     cmd.Parameters.AddWithValue("@id", id);
 
                     try
                     {
                         connection.Open();
-                        cmd.ExecuteNonQuery();
-                        MessageBox.Show("Данные обновлены!");
-                        LoadData();
+                        int rowsAffected = cmd.ExecuteNonQuery();
+
+                        if (rowsAffected > 0)
+                        {
+                            MessageBox.Show("Данные успешно обновлены!", "Успех",
+                                            MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            LoadData();
+                        }
+                        else
+                        {
+                            MessageBox.Show("Врач с таким ID не найден в базе.", "Ошибка",
+                                            MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        }
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show("Ошибка при обновлении: " + ex.Message);
+                        MessageBox.Show("Ошибка при обновлении: " + ex.Message, "Ошибка БД",
+                                        MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                 }
             }
         }
-
 
         private void button3_Click(object sender, EventArgs e)
         {
@@ -161,7 +183,6 @@ namespace WindowsFormsApplication1
             }
         }
 
-
         private void button4_Click(object sender, EventArgs e)
         {
             txtLastName.Clear();
@@ -171,7 +192,6 @@ namespace WindowsFormsApplication1
             txtPosition.Clear();
             txtLastName.Focus();
         }
-
 
         private void btnSaveTable_Click(object sender, EventArgs e)
         {
@@ -183,7 +203,7 @@ namespace WindowsFormsApplication1
 
             try
             {
-                adapter.Update(dt); // Сохраняем изменения из грида в БД
+                adapter.Update(dt);
                 MessageBox.Show("Все изменения успешно сохранены в БД!");
                 LoadData();
             }
@@ -193,23 +213,27 @@ namespace WindowsFormsApplication1
             }
         }
 
- 
         private void dataGridView1_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex >= 0)
-            {
-                DataGridViewRow row = dataGridView1.Rows[e.RowIndex];
+            if (e.RowIndex < 0) return;
 
-                // Берем значения из ячеек таблицы и вставляем в текстовые поля
-                txtLastName.Text = row.Cells["Фамилия"].Value?.ToString();
-                txtFirstName.Text = row.Cells["Имя"].Value?.ToString();
-                txtMiddleName.Text = row.Cells["Отчество"].Value?.ToString();
-                txtPhone.Text = row.Cells["Телефон"].Value?.ToString();
-                txtPosition.Text = row.Cells["Должность"].Value?.ToString();
-            }
+            DataGridViewRow row = dataGridView1.Rows[e.RowIndex];
+
+            txtLastName.Text = SafeGetValue(row, "Фамилия");
+            txtFirstName.Text = SafeGetValue(row, "Имя");
+            txtMiddleName.Text = SafeGetValue(row, "Отчество");
+            txtPhone.Text = SafeGetValue(row, "Телефон");
+            txtPosition.Text = SafeGetValue(row, "Должность");
         }
 
-        // --- СЛУЖЕБНЫЕ МЕТОДЫ (Навигация и перетаскивание окна) ---
+        private string SafeGetValue(DataGridViewRow row, string columnName)
+        {
+            if (row.Cells[columnName].Value == null || row.Cells[columnName].Value == DBNull.Value)
+                return "";
+
+            return row.Cells[columnName].Value.ToString();
+        }
+
         private void label7_Click(object sender, EventArgs e)
         {
             this.Hide();
@@ -236,7 +260,6 @@ namespace WindowsFormsApplication1
                 this.Left += e.Y - lastPoint.Y;
             }
         }
-
 
         private void label1_Click(object sender, EventArgs e) { }
         private void label6_Click(object sender, EventArgs e) { }

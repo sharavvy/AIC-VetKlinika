@@ -41,16 +41,16 @@
             this.label4 = new System.Windows.Forms.Label();
             this.label3 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
-            this.txtAnimal = new System.Windows.Forms.TextBox();
-            this.txtDoctor = new System.Windows.Forms.TextBox();
             this.txtDate = new System.Windows.Forms.TextBox();
-            this.txtClient = new System.Windows.Forms.TextBox();
             this.label1 = new System.Windows.Forms.Label();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.back = new System.Windows.Forms.Label();
             this.label8 = new System.Windows.Forms.Label();
             this.dataGridView1 = new System.Windows.Forms.DataGridView();
             this.btnSaveTable = new System.Windows.Forms.Button();
+            this.cmbClient = new System.Windows.Forms.ComboBox();
+            this.cmbAnimal = new System.Windows.Forms.ComboBox();
+            this.cmbDoctor = new System.Windows.Forms.ComboBox();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
             this.SuspendLayout();
@@ -191,22 +191,6 @@
             this.label2.Text = "Клиент";
             this.label2.Click += new System.EventHandler(this.label2_Click);
             // 
-            // txtAnimal
-            // 
-            this.txtAnimal.Location = new System.Drawing.Point(18, 125);
-            this.txtAnimal.Name = "txtAnimal";
-            this.txtAnimal.Size = new System.Drawing.Size(154, 20);
-            this.txtAnimal.TabIndex = 38;
-            this.txtAnimal.TextChanged += new System.EventHandler(this.textBox4_TextChanged);
-            // 
-            // txtDoctor
-            // 
-            this.txtDoctor.Location = new System.Drawing.Point(18, 179);
-            this.txtDoctor.Name = "txtDoctor";
-            this.txtDoctor.Size = new System.Drawing.Size(154, 20);
-            this.txtDoctor.TabIndex = 37;
-            this.txtDoctor.TextChanged += new System.EventHandler(this.textBox3_TextChanged);
-            // 
             // txtDate
             // 
             this.txtDate.Location = new System.Drawing.Point(18, 231);
@@ -214,14 +198,6 @@
             this.txtDate.Size = new System.Drawing.Size(154, 20);
             this.txtDate.TabIndex = 36;
             this.txtDate.TextChanged += new System.EventHandler(this.textBox2_TextChanged);
-            // 
-            // txtClient
-            // 
-            this.txtClient.Location = new System.Drawing.Point(18, 70);
-            this.txtClient.Name = "txtClient";
-            this.txtClient.Size = new System.Drawing.Size(154, 20);
-            this.txtClient.TabIndex = 35;
-            this.txtClient.TextChanged += new System.EventHandler(this.textBox1_TextChanged);
             // 
             // label1
             // 
@@ -295,11 +271,41 @@
             this.btnSaveTable.UseVisualStyleBackColor = false;
             this.btnSaveTable.Click += new System.EventHandler(this.btnSaveTable_Click);
             // 
+            // cmbClient
+            // 
+            this.cmbClient.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbClient.FormattingEnabled = true;
+            this.cmbClient.Location = new System.Drawing.Point(20, 70);
+            this.cmbClient.Name = "cmbClient";
+            this.cmbClient.Size = new System.Drawing.Size(154, 21);
+            this.cmbClient.TabIndex = 55;
+            // 
+            // cmbAnimal
+            // 
+            this.cmbAnimal.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbAnimal.FormattingEnabled = true;
+            this.cmbAnimal.Location = new System.Drawing.Point(20, 125);
+            this.cmbAnimal.Name = "cmbAnimal";
+            this.cmbAnimal.Size = new System.Drawing.Size(154, 21);
+            this.cmbAnimal.TabIndex = 56;
+            // 
+            // cmbDoctor
+            // 
+            this.cmbDoctor.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbDoctor.FormattingEnabled = true;
+            this.cmbDoctor.Location = new System.Drawing.Point(20, 186);
+            this.cmbDoctor.Name = "cmbDoctor";
+            this.cmbDoctor.Size = new System.Drawing.Size(154, 21);
+            this.cmbDoctor.TabIndex = 57;
+            // 
             // Приём
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(714, 461);
+            this.Controls.Add(this.cmbDoctor);
+            this.Controls.Add(this.cmbAnimal);
+            this.Controls.Add(this.cmbClient);
             this.Controls.Add(this.btnSaveTable);
             this.Controls.Add(this.dataGridView1);
             this.Controls.Add(this.label8);
@@ -316,10 +322,7 @@
             this.Controls.Add(this.label4);
             this.Controls.Add(this.label3);
             this.Controls.Add(this.label2);
-            this.Controls.Add(this.txtAnimal);
-            this.Controls.Add(this.txtDoctor);
             this.Controls.Add(this.txtDate);
-            this.Controls.Add(this.txtClient);
             this.Controls.Add(this.label1);
             this.Controls.Add(this.pictureBox1);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
@@ -346,15 +349,15 @@
         private System.Windows.Forms.Label label4;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Label label2;
-        private System.Windows.Forms.TextBox txtAnimal;
-        private System.Windows.Forms.TextBox txtDoctor;
         private System.Windows.Forms.TextBox txtDate;
-        private System.Windows.Forms.TextBox txtClient;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.PictureBox pictureBox1;
         private System.Windows.Forms.Label back;
         private System.Windows.Forms.Label label8;
         private System.Windows.Forms.DataGridView dataGridView1;
         private System.Windows.Forms.Button btnSaveTable;
+        private System.Windows.Forms.ComboBox cmbClient;
+        private System.Windows.Forms.ComboBox cmbAnimal;
+        private System.Windows.Forms.ComboBox cmbDoctor;
     }
 }
