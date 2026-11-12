@@ -81,11 +81,27 @@ namespace WindowsFormsApplication1
         {
             if (dataGridView1.CurrentRow == null)
             {
-                MessageBox.Show("Выберите услугу в таблице для изменения.");
+                MessageBox.Show("Выберите услугу в таблице для изменения.", "Внимание",
+                                MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            int id = Convert.ToInt32(dataGridView1.CurrentRow.Cells["id"].Value);
+            var idCell = dataGridView1.CurrentRow.Cells["id"].Value;
+            if (idCell == null || idCell == DBNull.Value)
+            {
+                MessageBox.Show("Не удалось определить ID услуги.", "Ошибка",
+                                MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            int id = Convert.ToInt32(idCell);
+
+            if (string.IsNullOrWhiteSpace(txtServiceName.Text))
+            {
+                MessageBox.Show("Название услуги не может быть пустым.", "Внимание",
+                                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             string connString = "Server=localhost;Database=modelirofanieproject;Uid=root;Pwd=;";
             string query = "UPDATE services SET service_name=@name, description=@desc, price=@price WHERE id=@id";
 
@@ -93,8 +109,8 @@ namespace WindowsFormsApplication1
             {
                 using (MySqlCommand cmd = new MySqlCommand(query, connection))
                 {
-                    cmd.Parameters.AddWithValue("@name", txtServiceName.Text);
-                    cmd.Parameters.AddWithValue("@desc", txtDescription.Text);
+                    cmd.Parameters.AddWithValue("@name", (object)txtServiceName.Text ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@desc", (object)txtDescription.Text ?? DBNull.Value);
 
                     decimal price;
                     if (decimal.TryParse(txtPrice.Text, out price))
@@ -107,13 +123,24 @@ namespace WindowsFormsApplication1
                     try
                     {
                         connection.Open();
-                        cmd.ExecuteNonQuery();
-                        MessageBox.Show("Данные обновлены!");
-                        LoadData();
+                        int rowsAffected = cmd.ExecuteNonQuery();
+
+                        if (rowsAffected > 0)
+                        {
+                            MessageBox.Show("Данные успешно обновлены!", "Успех",
+                                            MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            LoadData();
+                        }
+                        else
+                        {
+                            MessageBox.Show("Услуга с таким ID не найдена в базе.", "Ошибка",
+                                            MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        }
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show("Ошибка при обновлении: " + ex.Message);
+                        MessageBox.Show("Ошибка при обновлении: " + ex.Message, "Ошибка БД",
+                                        MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                 }
             }
@@ -188,14 +215,21 @@ namespace WindowsFormsApplication1
 
         private void dataGridView1_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex >= 0)
-            {
-                DataGridViewRow row = dataGridView1.Rows[e.RowIndex];
+            if (e.RowIndex < 0) return;
 
-                txtServiceName.Text = row.Cells["Название услуги"].Value?.ToString();
-                txtDescription.Text = row.Cells["Описание"].Value?.ToString();
-                txtPrice.Text = row.Cells["Стоимость"].Value?.ToString();
-            }
+            DataGridViewRow row = dataGridView1.Rows[e.RowIndex];
+
+            txtServiceName.Text = SafeGetValue(row, "Название услуги");
+            txtDescription.Text = SafeGetValue(row, "Описание");
+            txtPrice.Text = SafeGetValue(row, "Стоимость");
+        }
+
+        private string SafeGetValue(DataGridViewRow row, string columnName)
+        {
+            if (row.Cells[columnName].Value == null || row.Cells[columnName].Value == DBNull.Value)
+                return "";
+
+            return row.Cells[columnName].Value.ToString();
         }
 
         private void back_Click(object sender, EventArgs e)
@@ -245,6 +279,11 @@ namespace WindowsFormsApplication1
         }
 
         private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
+
+        private void pictureBox1_Click(object sender, EventArgs e)
         {
 
         }

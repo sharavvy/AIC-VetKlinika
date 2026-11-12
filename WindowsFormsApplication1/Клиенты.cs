@@ -80,11 +80,27 @@ namespace WindowsFormsApplication1
         {
             if (dataGridView1.CurrentRow == null)
             {
-                MessageBox.Show("Выберите клиента в таблице для изменения.");
+                MessageBox.Show("Выберите клиента в таблице для изменения.", "Внимание",
+                                MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            int id = Convert.ToInt32(dataGridView1.CurrentRow.Cells["id"].Value);
+            var idCell = dataGridView1.CurrentRow.Cells["id"].Value;
+            if (idCell == null || idCell == DBNull.Value)
+            {
+                MessageBox.Show("Не удалось определить ID клиента.", "Ошибка",
+                                MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            int id = Convert.ToInt32(idCell);
+
+            if (string.IsNullOrWhiteSpace(txtLastName.Text) && string.IsNullOrWhiteSpace(txtFirstName.Text))
+            {
+                MessageBox.Show("Фамилия и Имя не могут быть пустыми одновременно.", "Внимание",
+                                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             string connString = "Server=localhost;Database=modelirofanieproject;Uid=root;Pwd=;";
             string query = "UPDATE clients SET last_name=@last, first_name=@first, " +
                            "middle_name=@middle, phone=@phone, address=@address WHERE id=@id";
@@ -93,23 +109,34 @@ namespace WindowsFormsApplication1
             {
                 using (MySqlCommand cmd = new MySqlCommand(query, connection))
                 {
-                    cmd.Parameters.AddWithValue("@last", txtLastName.Text);
-                    cmd.Parameters.AddWithValue("@first", txtFirstName.Text);
-                    cmd.Parameters.AddWithValue("@middle", txtMiddleName.Text);
-                    cmd.Parameters.AddWithValue("@phone", txtPhone.Text);
-                    cmd.Parameters.AddWithValue("@address", txtAddress.Text);
+                    cmd.Parameters.AddWithValue("@last", (object)txtLastName.Text ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@first", (object)txtFirstName.Text ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@middle", (object)txtMiddleName.Text ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@phone", (object)txtPhone.Text ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@address", (object)txtAddress.Text ?? DBNull.Value);
                     cmd.Parameters.AddWithValue("@id", id);
 
                     try
                     {
                         connection.Open();
-                        cmd.ExecuteNonQuery();
-                        MessageBox.Show("Данные обновлены!");
-                        LoadData();
+                        int rowsAffected = cmd.ExecuteNonQuery();
+
+                        if (rowsAffected > 0)
+                        {
+                            MessageBox.Show("Данные успешно обновлены!", "Успех",
+                                            MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            LoadData();
+                        }
+                        else
+                        {
+                            MessageBox.Show("Клиент с таким ID не найден в базе.", "Ошибка",
+                                            MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        }
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show("Ошибка при обновлении: " + ex.Message);
+                        MessageBox.Show("Ошибка при обновлении: " + ex.Message, "Ошибка БД",
+                                        MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                 }
             }
@@ -173,16 +200,23 @@ namespace WindowsFormsApplication1
 
         private void dataGridView1_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex >= 0)
-            {
-                DataGridViewRow row = dataGridView1.Rows[e.RowIndex];
+            if (e.RowIndex < 0) return;
 
-                txtLastName.Text = row.Cells["Фамилия"].Value?.ToString();
-                txtFirstName.Text = row.Cells["Имя"].Value?.ToString();
-                txtMiddleName.Text = row.Cells["Отчество"].Value?.ToString();
-                txtPhone.Text = row.Cells["Телефон"].Value?.ToString();
-                txtAddress.Text = row.Cells["Адрес"].Value?.ToString();
-            }
+            DataGridViewRow row = dataGridView1.Rows[e.RowIndex];
+
+            txtLastName.Text = SafeGetValue(row, "last_name");
+            txtFirstName.Text = SafeGetValue(row, "first_name");
+            txtMiddleName.Text = SafeGetValue(row, "middle_name");
+            txtPhone.Text = SafeGetValue(row, "phone");
+            txtAddress.Text = SafeGetValue(row, "address");
+        }
+
+        private string SafeGetValue(DataGridViewRow row, string columnName)
+        {
+            if (row.Cells[columnName].Value == null || row.Cells[columnName].Value == DBNull.Value)
+                return "";
+
+            return row.Cells[columnName].Value.ToString();
         }
 
         private void back_Click(object sender, EventArgs e)

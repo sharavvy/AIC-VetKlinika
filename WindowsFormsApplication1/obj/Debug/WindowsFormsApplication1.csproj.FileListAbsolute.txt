@@ -30,7 +30,6 @@ D:\WindowsFormsApplication1\obj\Debug\WindowsFormsApplication1.pdb
 E:\WindowsFormsApplication1\bin\Debug\WindowsFormsApplication1.exe.config
 E:\WindowsFormsApplication1\bin\Debug\WindowsFormsApplication1.exe
 E:\WindowsFormsApplication1\bin\Debug\WindowsFormsApplication1.pdb
-E:\WindowsFormsApplication1\bin\Debug\MySql.Data.dll
 E:\WindowsFormsApplication1\bin\Debug\MySql.Data.xml
 E:\WindowsFormsApplication1\obj\Debug\WindowsFormsApplication1.csproj.AssemblyReference.cache
 E:\WindowsFormsApplication1\obj\Debug\WindowsFormsApplication1.Врачи.resources

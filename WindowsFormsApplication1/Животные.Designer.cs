@@ -42,7 +42,6 @@
             this.txtNickname = new System.Windows.Forms.TextBox();
             this.txtSpecies = new System.Windows.Forms.TextBox();
             this.txtBreed = new System.Windows.Forms.TextBox();
-            this.txtOwner = new System.Windows.Forms.TextBox();
             this.label1 = new System.Windows.Forms.Label();
             this.button4 = new System.Windows.Forms.Button();
             this.txtGender = new System.Windows.Forms.TextBox();
@@ -51,6 +50,7 @@
             this.label8 = new System.Windows.Forms.Label();
             this.dataGridView1 = new System.Windows.Forms.DataGridView();
             this.btnSaveTable = new System.Windows.Forms.Button();
+            this.cmbOwner = new System.Windows.Forms.ComboBox();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView1)).BeginInit();
             this.SuspendLayout();
@@ -192,14 +192,6 @@
             this.txtBreed.TabIndex = 18;
             this.txtBreed.TextChanged += new System.EventHandler(this.textBox2_TextChanged);
             // 
-            // txtOwner
-            // 
-            this.txtOwner.Location = new System.Drawing.Point(20, 77);
-            this.txtOwner.Name = "txtOwner";
-            this.txtOwner.Size = new System.Drawing.Size(154, 20);
-            this.txtOwner.TabIndex = 17;
-            this.txtOwner.TextChanged += new System.EventHandler(this.textBox1_TextChanged);
-            // 
             // label1
             // 
             this.label1.AutoSize = true;
@@ -288,12 +280,22 @@
             this.btnSaveTable.UseVisualStyleBackColor = false;
             this.btnSaveTable.Click += new System.EventHandler(this.btnSaveTable_Click);
             // 
+            // cmbOwner
+            // 
+            this.cmbOwner.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbOwner.FormattingEnabled = true;
+            this.cmbOwner.Location = new System.Drawing.Point(20, 78);
+            this.cmbOwner.Name = "cmbOwner";
+            this.cmbOwner.Size = new System.Drawing.Size(154, 21);
+            this.cmbOwner.TabIndex = 59;
+            // 
             // Животные
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.GradientActiveCaption;
             this.ClientSize = new System.Drawing.Size(714, 459);
+            this.Controls.Add(this.cmbOwner);
             this.Controls.Add(this.btnSaveTable);
             this.Controls.Add(this.dataGridView1);
             this.Controls.Add(this.label8);
@@ -313,7 +315,6 @@
             this.Controls.Add(this.txtNickname);
             this.Controls.Add(this.txtSpecies);
             this.Controls.Add(this.txtBreed);
-            this.Controls.Add(this.txtOwner);
             this.Controls.Add(this.label1);
             this.Controls.Add(this.pictureBox1);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
@@ -344,7 +345,6 @@
         private System.Windows.Forms.TextBox txtNickname;
         private System.Windows.Forms.TextBox txtSpecies;
         private System.Windows.Forms.TextBox txtBreed;
-        private System.Windows.Forms.TextBox txtOwner;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Button button4;
         private System.Windows.Forms.TextBox txtGender;
@@ -353,5 +353,6 @@
         private System.Windows.Forms.Label label8;
         private System.Windows.Forms.DataGridView dataGridView1;
         private System.Windows.Forms.Button btnSaveTable;
+        private System.Windows.Forms.ComboBox cmbOwner;
     }
 }
